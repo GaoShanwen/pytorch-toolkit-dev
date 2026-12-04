@@ -21,23 +21,19 @@ if __name__=="__main__":
     # Export the model to ONNX format for deployment
 
     dynamic_axes = {0: "batch_size", 2: "height", 3: "width"}
-    # onnx_model_name = model_path.replace(".pth", ".onnx")
-    # onnx_model = torch.onnx.export(
-    #     model,  # model being run
-    #     torch.randn(1, 3, 128, 128),  # model input
-    #     onnx_model_name,  # where to save the model (can be a file or file-like object)
-    #     export_params=True,  # store the trained parameter weights inside the model file
-    #     opset_version=17,  # the ONNX version to export
-    #     do_constant_folding=True,  # whether to execute constant folding for optimization
-    #     input_names=["input"],  # the model's input names
-    #     output_names=["output"],  # the model's output names
-    #     dynamic_axes={  # variable length axes
-    #         "input": dynamic_axes,
-    #         "output": dynamic_axes,
-    #     },
-    # )
-    onnx_program = torch.onnx.dynamo_export(model, torch.randn(1, 3, 128, 128))
-    onnx_program.save(model_path.replace(".pth", ".onnx"))
-    # model.to_onnx(model_path.replace(".pth", ".onnx"))
-    # with torch.no_grad(): # 必须关闭梯度
-    #     path = model.export(format="onnx", imgsz=[128, 128])  # Returns the path to the exported model
+    onnx_model_name = model_path.replace(".pth", ".onnx")
+    onnx_model = torch.onnx.export(
+        model,  # model being run
+        torch.randn(1, 3, 128, 128),  # model input
+        onnx_model_name,  # where to save the model (can be a file or file-like object)
+        dynamo=True,
+        # export_params=True,  # store the trained parameter weights inside the model file
+        # opset_version=17,  # the ONNX version to export
+        # do_constant_folding=True,  # whether to execute constant folding for optimization
+        # input_names=["input"],  # the model's input names
+        # output_names=["output"],  # the model's output names
+        # dynamic_axes={  # variable length axes
+        #     "input": dynamic_axes,
+        #     "output": dynamic_axes,
+        # },
+    )
