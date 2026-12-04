@@ -28,13 +28,9 @@ share/python-wheels/
 MANIFEST
 *.DS_Store
 
-# input files
-dataset/*
-!dataset/README.md
-!dataset/seg-template.yaml
-assert/
-ncnn_toolkit/
-# nouse codes
+# Local data and robot assets
+dataset/
+assets/
 debug/
 # output files
 wandb/

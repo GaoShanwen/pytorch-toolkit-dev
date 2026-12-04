@@ -1,30 +1,10 @@
 from setuptools import find_packages, setup
 
-import local_lib
-
-requirements = [
-    "numpy",
-    "tqdm",
-    "pyyaml",
-    "opencv-python",
-    "segmentation-models-pytorch",
-    "albumentations",
-    "torch",
-    "torchvision",
-    "wandb",
-    "tensorboard",
-    "setuptools",
-]
-
 setup(
-    name="local_lib",
-    version=local_lib.__version__,
-    python_requires="==3.10",
-    author="GaoWenJie",
-    author_email="gaoshanwen@bupt.cn",
-    url="https://github.com/GaoShanwen/pytorch-toolkit-dev/tree/seg-dev",
-    description="Build a multi-task training platform based on Pytorch",
+    name="isaac-wam",
+    version="0.1.0",
+    description="Minimal Isaac Lab simulation foundation for WAM and future GR00T2 workflows",
+    python_requires=">=3.12,<3.13",
+    packages=find_packages(include=("local_lib", "local_lib.*")),
     license="Apache-2.0",
-    packages=find_packages(exclude=("cfgs", "dataset", "docs", "local_lib")),
-    install_requires=requirements,
 )
