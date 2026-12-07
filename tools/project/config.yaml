@@ -1,0 +1,25 @@
+# 相对路径以本配置文件所在目录为基准；命令行参数优先。
+input:
+  resolution: null  # [宽, 高]；null 使用文件原尺寸，指定后检查尺寸，不自动缩放
+  intrinsics: [346.5703, 346.6780, 320.3842, 180.3052]  # RGB 标定内参：fx, fy, cx, cy
+  depth_scale: 0.001  # 存储单位到米；米制 NPY 设置为 1
+
+model:
+  backend: trt
+  batch: 3  # 引擎构建的固定 batch；内部不足时补齐后裁回有效输出
+  pipeline: null  # 非空时仅使用统一图；backbone_dinov3_fp16.engine 只是 backbone，不能填在这里
+  dinov3: weights/quantized/dinov3_int8_qdq_sensitive/backbone.engine #weights/quantized/dinov3_int8_daily2/backbone.engine
+  sam_mhr: weights/quantized/sam_mhr_fp16/sam_mhr.engine  # body+hand 解码器与解码头 MHR 合并的单一图
+  # 注意：IK 后处理仍直接调用 TorchScript MHR 资产（model.mhr 默认值），并非全引擎化。
+  pose2d: weights/quantized/yolo26_int8_daily2/yolo26m-pose.engine
+
+thresholds:
+  max_persons: 4
+  min_samples: 200
+  min_depth_m: 0.1
+  max_depth_m: 10.0
+  max_local_std_m: 0.03
+  mad_multiplier: 3.0
+  min_scale: 0.3
+  max_scale: 3.0
+  max_relative_mad: 0.5

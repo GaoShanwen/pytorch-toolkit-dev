@@ -29,7 +29,11 @@ MANIFEST
 *.DS_Store
 
 # Local data and robot assets
-dataset/
+dataset/*
+!dataset/scripts/
+dataset/scripts/*
+!dataset/scripts/*.py
+!dataset/scripts/*.csv
 assets/
 debug/
 # output files

@@ -1,5 +1,46 @@
 # 环境安装
 
+## SAM 3D Body 导出和图片推理（Python 3.10）
+
+此流程独立于下文 Isaac Lab 环境，推理与转换代码位于 `tools/project/`，通用可视化位于 `local_lib/utils/visualize.py`，无需安装本工程为 Python 包。以下命令在本工程根目录执行。
+
+```bash
+conda create -n py310 python=3.10 -y  # 已有环境跳过
+conda activate py310
+python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r docs/requirements.txt
+
+# 使用 Fast-SAM-3D-Body 原始 Python 模块；它没有 pip 安装元数据。
+# 将源码加入 Python 模块搜索路径，不运行安装脚本、不生成 wheel。
+export PYTHONPATH="$HOME/workspace/Fast-SAM-3D-Body${PYTHONPATH:+:$PYTHONPATH}"
+python -c 'import sam_3d_body; print(sam_3d_body.__file__)'
+```
+
+`PYTHONPATH` 需要在每个新终端设置，或写入该 Conda 环境的激活配置。应输出 `Fast-SAM-3D-Body/sam_3d_body/__init__.py`，避免误用环境中另一份同名包。无需安装 MoGe、YOLO、SAM2/SAM3 分割包、Detectron2、ROS 或相机 SDK。`docs/requirements.txt` 覆盖本工具的导出和推理依赖，CUDA wheel 需先按上述命令安装。
+
+权重使用软链接：
+
+```bash
+# 仓库已提供同级 Fast-SAM-3D-Body 的相对软链接；缺失时创建：
+ln -s ../../Fast-SAM-3D-Body/checkpoints/sam-3d-body-dinov3 weights/sam-3d-body-dinov3
+# 若源仓库在其它位置，调整此软链接目标。
+readlink -f weights/sam-3d-body-dinov3
+```
+
+该链接提供 `model.ckpt`、`model_config.yaml` 和 `assets/mhr_model.pt`，默认入口只导出 DINOv3 backbone，不加载 MoGe 或 YOLO。完整图片 3D 推理仍需要 SAM checkpoint 和 MHR 资产；DINOv3 backbone 单独输出特征图，不能直接输出人体网格。DINOv3 模型结构由上游 `torch.hub` 从 `~/.cache/torch/hub/facebookresearch_dinov3_main` 加载，首次无缓存需要访问 `facebookresearch/dinov3`。
+
+```bash
+nvidia-smi
+python -c 'import torch, onnxruntime, tensorrt; print(torch.__version__, torch.cuda.is_available()); print(onnxruntime.get_available_providers(), tensorrt.__version__)'
+python tools/project/convert.py --help
+python tools/project/infer.py --help
+python -m unittest discover -s tools/project/tests -v
+```
+
+GPU 必须可用，ONNX Runtime 必须包含 `CUDAExecutionProvider`。避免混装 `onnxruntime` 和 `onnxruntime-gpu`。已有环境中的 MoGe、CuPy 14、OpenCV headless 5 等可能要求 NumPy 2，与这里 NumPy 1.26 的依赖基准冲突，建议使用独立环境。实际转换和推理命令见 [README](../README.md)。
+
+## Isaac Lab 仿真（Python 3.12）
+
 适用于 Linux；以下命令在本工程根目录执行。依赖以本地 IsaacLab `release/3.0.0` 的 `pyproject.toml` / `uv.lock` 为准。
 
 ## 1. 前提
